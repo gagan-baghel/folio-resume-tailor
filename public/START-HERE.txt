@@ -1,0 +1,22 @@
+JD Resume for desktop Chrome
+
+1. Extract the ZIP into a folder you will keep, such as Documents/JD Resume.
+2. In Chrome, open chrome://extensions and turn on Developer mode.
+3. Choose Load unpacked. Select the extracted folder that contains manifest.json.
+4. Open Chrome's Extensions menu (puzzle piece) and pin JD Resume.
+5. Click JD Resume on a job page. You can expand it into the next tab with the arrow in the top right.
+
+First use
+
+Choose Add resume. Paste your resume or import a plain text file. Put your full name alone on the first line. Use a separate line for each heading, job and bullet. Then save.
+
+Open Settings and add your own Gemini or OpenAI API key. Keep your key private. No JD Resume account is required.
+
+Gemini keys    https://aistudio.google.com/apikey
+OpenAI keys    https://platform.openai.com/api-keys
+
+Paste the job description. Choose Analyze job description. It runs in a new tab. Review each suggested change. Only approve facts you can verify. Generate the PDF, check the company name, and download it. Upload it manually and review the application before submitting.
+
+Your saved resume and key are stored unencrypted in this Chrome profile. Anyone who can use this profile can read them. Analysis sends text to the selected AI provider. Its data policies and fees apply. Keep a separate backup of your resume. Uninstalling JD Resume can delete local data.
+
+To update an unpacked install, replace the files in the same folder and click Reload on the JD Resume card at chrome://extensions.

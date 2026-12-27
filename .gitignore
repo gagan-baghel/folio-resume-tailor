@@ -1,0 +1,11 @@
+node_modules/
+dist/
+tmp/
+private/
+*.local
+*.local.*
+*.zip
+!JD-Resume-Chrome.zip
+.env*
+.DS_Store
+.claude/
