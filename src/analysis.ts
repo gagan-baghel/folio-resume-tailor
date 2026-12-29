@@ -58,7 +58,7 @@ const unlink = (text: string) => text.replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\
 const fixed = (text: string) => /\t|\b(?:19|20)\d{2}\s*[-–—]/.test(text)
 
 // Headings, dated rows and lines with links are context only, because a rewrite could lose a date or link.
-function resumeLines(resume: string) {
+export function resumeLines(resume: string) {
   const all = resume.split('\n').map((text, line) => ({ line, text: text.trim() }))
     .filter(({ line, text }) => line > 0 && text && !contact.test(unlink(text)))
   const nonblank = resume.split('\n').map((text, line) => ({ line, text: text.trim() })).filter(l => l.text)

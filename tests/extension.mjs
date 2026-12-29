@@ -11,7 +11,7 @@ const people = [
   {name: 'Jordan Lee', email: 'applicant-a@example.org'},
   {name: 'Asha Patel', email: 'applicant-b@example.org'},
 ]
-for (const person of people) {
+await Promise.all(people.map(async person => {
 const other = people.find(p => p !== person)
 const context = await chromium.launchPersistentContext('', {
   executablePath: process.env.CHROME_PATH || chromium.executablePath(),
@@ -54,6 +54,72 @@ try {
   await page.locator('input[type=file]').setInputFiles({name:'resume.txt',mimeType:'text/plain',buffer:Buffer.from(resume)})
   await page.waitForFunction(() => document.querySelector('.resume-input').value.length > 20)
   await button('Save resume').click()
+  await page.locator('dialog').waitFor({ state: 'detached' })
+  // Without a key everything runs on the device, and each section can be edited in the preview.
+  const sent = []
+  const track = request => { if (/^https?:/.test(request.url())) sent.push(request.url()) }
+  context.on('request', track)
+  await page.locator('#jd').fill(job)
+  if (process.env.JD_RESUME_SHOTS) await page.screenshot({path:'tmp/nokey-job.png'})
+  await button('Analyze job description').click()
+  await page.getByText('Do you know Kubernetes?').waitFor()
+  if (process.env.JD_RESUME_SHOTS) await page.screenshot({path:'tmp/nokey-review.png'})
+  await button('Confirm & approve').click()
+  await button('Generate resume').click()
+  await page.locator('canvas').waitFor()
+  await button('Edit Name and contact').click()
+  await page.locator('.resume-input').fill(other.name)
+  assert.ok(await button('Save changes').isDisabled())
+  await button('Cancel').click()
+  // The page must not move or change size while editing, and must look the same before and after saving.
+  const look = () => page.evaluate(() => {
+    const canvas = document.querySelector('canvas')
+    const { x, y, width, height } = canvas.getBoundingClientRect()
+    return { box: [x + scrollX, y + scrollY, width, height], pixels: canvas.toDataURL() }
+  })
+  await page.waitForTimeout(400)
+  const before = await look()
+  await page.evaluate(() => {
+    window.shifts = []
+    const ignore = node => node?.closest?.('aside')
+    new PerformanceObserver(list => list.getEntries().forEach(e => e.sources.filter(s => !ignore(s.node)).forEach(s => shifts.push(s.node?.className)))).observe({ type: 'layout-shift' })
+    window.blank = 0
+    new MutationObserver(() => { if (!document.querySelector('.page-surface canvas')) blank++ }).observe(document.querySelector('.preview'), { childList: true, subtree: true })
+  })
+  const scroll = await page.evaluate(() => scrollY)
+  await button('Edit Experience').click()
+  assert.equal(await page.evaluate(() => document.activeElement.className), 'resume-input')
+  assert.equal(await page.evaluate(() => scrollY), scroll)
+  assert.equal(await page.locator('.resume-input').inputValue(), 'EXPERIENCE\nDeveloper\n• Built tools with React and Python')
+  await page.locator('.resume-input').fill('EXPERIENCE\nDeveloper\n• Built edited tools')
+  if (process.env.JD_RESUME_SHOTS) await page.screenshot({path:'tmp/nokey-edit.png'})
+  await page.locator('.preview .sr-only', {hasText:'Built edited tools'}).waitFor({state:'attached'})
+  await page.waitForFunction(old => document.querySelector('canvas').toDataURL() !== old, before.pixels)
+  const during = await look()
+  await button('Save changes').click()
+  await page.waitForTimeout(700)
+  const after = await look()
+  assert.deepEqual(during.box, before.box)
+  assert.deepEqual(after.box, before.box)
+  assert.ok(after.pixels === during.pixels)
+  assert.deepEqual(await page.evaluate(() => [window.shifts, window.blank]), [[], 0])
+  await button('Edit Experience').click()
+  await page.locator('.resume-input').fill('EXPERIENCE\nDiscarded')
+  await page.locator('.preview .sr-only', {hasText:'Discarded'}).waitFor({state:'attached'})
+  await button('Cancel').click()
+  await page.locator('.preview .sr-only', {hasText:'Built edited tools'}).waitFor({state:'attached'})
+  await page.waitForFunction(old => document.querySelector('canvas').toDataURL() === old, during.pixels)
+  console.log('Editing beside the live PDF: no shift, no flash, identical after saving')
+  const [plain] = await Promise.all([page.waitForEvent('download'), page.getByText('Download PDF').click()])
+  const content = execFileSync('pdftotext',['-layout',await plain.path(),'-'],{encoding:'utf8'})
+  assert.ok(content.includes(person.email) && content.includes('Built edited tools') && content.includes('Kubernetes'))
+  if (process.env.JD_RESUME_SHOTS) await page.screenshot({path:'tmp/nokey-preview.png'})
+  assert.deepEqual(sent, [])
+  context.off('request', track)
+  page.once('dialog', dialog => void dialog.accept())
+  await button('New application').click()
+  await page.locator('#jd').waitFor()
+  console.log('No-key analysis, section editing and export passed without network requests')
   await button('Settings').click()
   await page.getByPlaceholder('Enter your API key').fill('mock-key')
   await button('Save settings').click()
@@ -114,9 +180,9 @@ try {
   await button('Edit resume').click()
   assert.equal(await page.locator('.resume-input').inputValue(),resume.replace('Built tools with React and Python','Built React tools'))
   await page.locator('.resume-input').fill(resume.replace(person.name, other.name))
-  assert.ok(await button('Update PDF').isDisabled())
+  assert.ok(await button('Save changes').isDisabled())
   await page.locator('.resume-input').fill(resume + '\nCSS')
-  await button('Update PDF').click()
+  await button('Save changes').click()
   await page.waitForSelector('a[download][href]')
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByText('Download PDF').click()])
   assert.equal(download.suggestedFilename(),person.name + ' Resume - Example Inc.pdf')
@@ -144,4 +210,4 @@ try {
 } finally {
   await context.close()
 }
-}
+}))

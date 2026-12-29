@@ -42,9 +42,9 @@ function Secret({ label, value, set }: {
   </label>
 }
 
-export function ResumeInput({ value, set }: {value: string; set: (value: string) => void}) {
+export function ResumeInput({ value, set, label = 'Resume text' }: {value: string; set: (value: string) => void; label?: string}) {
   return <label className="block">
-    <span className="flex justify-between items-center gap-3 mb-2">Resume text
+    <span className="flex justify-between items-center gap-3 mb-2">{label}
       <span className="subtle">{value.length.toLocaleString('en-US')} / 50,000</span>
     </span>
     <textarea className="resume-input" spellCheck="false" maxLength={50000} required value={value}
@@ -107,7 +107,8 @@ export function ProfileEditor({ panel, initial, close, onSave }: {
         {resume.trim() && <p className="hint break-words">Name on your PDFs · <strong>{applicantName(resume)}</strong></p>}
       </>}
       {panel === 'settings' && <>
-        <p className="hint">When you analyze a job, your selected provider receives resume text, the job description and any instructions. Its usage fees and data policies apply.</p>
+        <p className="hint">Optional. JD Resume matches your skills to a job without a key. Add one if you also want AI to rewrite your summary and bullets.</p>
+        <p className="hint">With a key, your selected provider receives resume text, the job description and any instructions when you analyze a job. Its usage fees and data policies apply.</p>
         <label>AI provider
           <select value={config.provider} className="mt-2" onChange={e => {
             const provider = e.target.value as Provider
@@ -118,7 +119,7 @@ export function ProfileEditor({ panel, initial, close, onSave }: {
         </label>
         <label>Model ID<input required className="mt-2" value={config.model}
           onChange={e => updateConfig({ model: e.target.value })}/></label>
-        <Secret label="API key" value={config.apiKey} set={apiKey => updateConfig({ apiKey })}/>
+        <Secret label="API key (optional)" value={config.apiKey} set={apiKey => updateConfig({ apiKey })}/>
         {initial.config.apiKey && <p className="subtle -mt-3">Clear this field and save to remove the key. Switching providers replaces your saved key.</p>}
       </>}
       {error && <p role="alert">{error}</p>}

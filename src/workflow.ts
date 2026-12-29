@@ -1,9 +1,9 @@
 import type { Suggestion } from './analysis'
-import { bullet, isHeading } from './ats'
+import { bullet, headerSize, isHeading } from './ats'
 
 export type Choice = Suggestion & { decision: 'pending' | 'approved' | 'rejected'; after: number }
 
-const isSkills = (line: string) => isHeading(line.trim()) && /skills|competencies/i.test(line)
+export const isSkills = (line: string) => isHeading(line.trim()) && /skills|competencies/i.test(line)
 
 export function review(resume: string, suggestions: Suggestion[]): Choice[] {
   const lines = resume.split('\n')
@@ -36,6 +36,21 @@ export function compose(resume: string, choices: Choice[]) {
   const heading = lines.some(isSkills) ? [] : ['TECHNICAL SKILLS']
   for (const [after, names] of skills) added.set(after, [...heading, 'Additional: ' + names.join(', '), ...(added.get(after) ?? [])])
   return lines.flatMap((text, index) => [text, ...(added.get(index) ?? [])]).join('\n')
+}
+
+// Splits a resume into its header and its headed sections. Joining the texts with "\n" gives the resume back.
+export function sections(resume: string) {
+  const lines = resume.split('\n')
+  const filled = lines.flatMap((line, index) => line.trim() ? [index] : [])
+  const body = filled[headerSize(filled.map(index => lines[index].trim()))] ?? Infinity
+  const parts = [{ title: 'Name and contact', text: '' }]
+  lines.forEach((line, index) => {
+    if (index >= body && isHeading(line.trim())) {
+      const title = line.trim().replace(/^#+\s*|:$/g, '').toLowerCase()
+      parts.push({ title: title[0].toUpperCase() + title.slice(1), text: line })
+    } else parts[parts.length - 1].text += (index ? '\n' : '') + line
+  })
+  return parts
 }
 
 export function applicantName(resume: string) {

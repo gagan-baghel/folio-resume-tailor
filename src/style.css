@@ -226,6 +226,10 @@ html.compact, .compact body { width: 454px; height: 598px; }
 .ats summary span { float: right; font-size: 13px; font-weight: 520; }
 .ats p { font-size: 13px; color: #555876; line-height: 1.55; margin-top: 8px; }
 .preview { align-self: start; }
+.section-list { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 0 20px 13px; }
+.section-list span { font-size: 13px; color: var(--color-muted); margin-right: 3px; }
+.section-editor { position: sticky; top: 16px; }
+.section-editor .resume-input { height: clamp(180px, 42vh, 520px); }
 .paper-nav { display: flex; gap: 8px; font-size: 12px; color: #60637b; background: #f4f4fa; padding: 8px 20px; align-items: center; }
 .page-surface { background: #ececf3; padding: 15px; max-height: 81vh; overflow: auto; }
 .page-surface canvas { display: block; width: 100%; max-width: none; box-shadow: 0 2px 6px #1e1e331c; }

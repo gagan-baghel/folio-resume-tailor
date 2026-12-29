@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, ExternalLink, ChevronRight, Clipboard, FileText, LoaderCircle,
   Pencil, Plus, Settings, ShieldCheck, Sparkles, UserRound, WandSparkles } from 'lucide-react'
 import { analyze, defaults } from './analysis'
+import { analyzeLocally } from './local'
 import { openVault, saveVault, type Profile, type Vault } from './vault'
 import { applicantName, compose, detectCompany, review, type Choice } from './workflow'
 import { ProfileEditor, providers, type Panel } from './Dialogs'
@@ -65,8 +66,8 @@ function Sidebar({ profile, show, name, preview, busy }: {
         </div>
         <button className="setup-row" onClick={() => show('settings')} disabled={busy}>
           <span className="setup-icon"><Sparkles/></span>
-          <span className="grow"><b>AI provider</b>
-            <span className="subtle block">{providers[config.provider]}{!config.apiKey && ' · Add API key'}</span>
+          <span className="grow"><b>{config.apiKey ? 'AI provider' : 'AI rewriting'}</b>
+            <span className="subtle block">{config.apiKey ? providers[config.provider] : 'Off · Works without a key'}</span>
           </span>
           <ChevronRight size={18}/>
         </button>
@@ -75,7 +76,7 @@ function Sidebar({ profile, show, name, preview, busy }: {
     <div className="privacy flex gap-3.5">
       <ShieldCheck size={21}/>
       <div><h4>Private by design</h4>
-        <p className="hint">Your original stays on this device. Only your chosen AI provider receives text for analysis.</p>
+        <p className="hint">{config.apiKey ? 'Your original stays on this device. Only your chosen AI provider receives text for analysis.' : 'Your resume and the job description stay on this device.'}</p>
       </div>
     </div>
   </aside>
@@ -159,7 +160,6 @@ function Workspace({ initial, draft }: { initial: Vault | null; draft?: Draft })
     if (busy) return
     if (!job.trim()) { jobField.current?.focus(); return setError('Paste the job description to get started.') }
     if (!resume) return setPanel('resume')
-    if (!config.apiKey) return setPanel('settings')
     // Chrome closes the popup when it loses focus, which would cancel the request. Run in a tab instead.
     if (compact) return void saveDraft(snapshot()).then(() => expand(true)).catch(failedDraft)
     if (step === 2 && !window.confirm('Run a fresh analysis from your original resume? New suggestions will replace this draft if successful.')) return
@@ -167,7 +167,8 @@ function Workspace({ initial, draft }: { initial: Vault | null; draft?: Draft })
     setRequest(controller)
     setError('')
     try {
-      const result = await analyze(config, resume, job.trim(), instructions.trim(), controller.signal)
+      const result = config.apiKey ? await analyze(config, resume, job.trim(), instructions.trim(), controller.signal)
+        : analyzeLocally(resume, job.trim())
       if (controller.signal.aborted) return
       if (!manual) setCompany(result.company || detectCompany(job))
       setKeywords(result.keywords)
@@ -206,7 +207,7 @@ function Workspace({ initial, draft }: { initial: Vault | null; draft?: Draft })
       </div>
       {compact && step === 0 && <div className="compact-setup">
         <button onClick={() => setPanel('resume')} className="truncate"><FileText size={16}/>{resume ? name : 'Add resume'}</button>
-        <button onClick={() => setPanel('settings')}><Sparkles size={16}/>{config.apiKey ? config.provider === 'gemini' ? 'Gemini' : 'OpenAI' : 'Add API key'}</button>
+        <button onClick={() => setPanel('settings')}><Sparkles size={16}/>{config.apiKey ? config.provider === 'gemini' ? 'Gemini' : 'OpenAI' : 'AI off (optional)'}</button>
       </div>}
       {error && <p role="alert" className="mb-4">{error}</p>}
       {step > 0 && <div className="flex gap-3 justify-between items-center mb-5">
@@ -237,10 +238,10 @@ function Workspace({ initial, draft }: { initial: Vault | null; draft?: Draft })
                 </div>
               </div>
               <Company auto value={company} set={setCompanyName}/>
-              <label>Additional instructions<span className="optional">Optional</span>
+              {config.apiKey ? <label>Additional instructions<span className="optional">Optional</span>
                 <textarea className="mt-2.5 instructions" placeholder="e.g. Emphasize my experience with React and highlight leadership skills."
                   maxLength={4000} value={instructions} onChange={e => setInstructions(e.target.value)}/>
-              </label>
+              </label> : <p className="hint">Matches your skills to the posting on this device. Add an API key in Settings if you also want AI to rewrite your sentences.</p>}
               <button className="primary analyze w-full" disabled={busy}>
                 <Sparkles size={19}/>Analyze job description<ArrowRight size={18}/>
               </button>

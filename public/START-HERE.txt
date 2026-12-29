@@ -10,13 +10,15 @@ First use
 
 Choose Add resume. Paste your resume or import a plain text file. Put your full name alone on the first line. Use a separate line for each heading, job and bullet. Then save.
 
-Open Settings and add your own Gemini or OpenAI API key. Keep your key private. No JD Resume account is required.
+No API key or account is needed. JD Resume matches your skills to the job on your computer.
+
+Optional: open Settings and add your own Gemini or OpenAI API key if you also want AI to rewrite your summary and bullets. Keep your key private.
 
 Gemini keys    https://aistudio.google.com/apikey
 OpenAI keys    https://platform.openai.com/api-keys
 
-Paste the job description. Choose Analyze job description. It runs in a new tab. Review each suggested change. Only approve facts you can verify. Generate the PDF, check the company name, and download it. Upload it manually and review the application before submitting.
+Paste the job description. Choose Analyze job description. It runs in a new tab. Review each suggested change. Only approve facts you can verify. Generate the PDF, use the section buttons above the preview to edit any part, check the company name, and download it. Upload it manually and review the application before submitting.
 
-Your saved resume and key are stored unencrypted in this Chrome profile. Anyone who can use this profile can read them. Analysis sends text to the selected AI provider. Its data policies and fees apply. Keep a separate backup of your resume. Uninstalling JD Resume can delete local data.
+Your saved resume and key are stored unencrypted in this Chrome profile. Anyone who can use this profile can read them. If you add a key, analysis sends text to the selected AI provider. Without one, nothing is sent. Its data policies and fees apply. Keep a separate backup of your resume. Uninstalling JD Resume can delete local data.
 
 To update an unpacked install, replace the files in the same folder and click Reload on the JD Resume card at chrome://extensions.
