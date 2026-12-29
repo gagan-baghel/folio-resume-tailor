@@ -50,7 +50,7 @@ export function ResumeInput({ value, set, label = 'Resume text' }: {value: strin
     <textarea className="resume-input" spellCheck="false" maxLength={50000} required value={value}
       placeholder={'Your full name\nRole or headline\nEmail and contact details\n\nEXPERIENCE\nRole, Company\n• Your achievement…'}
       onChange={e => set(e.target.value)}/>
-    <span className="subtle block mt-2">Put each heading, role and bullet on its own line. Wrapped lines, bullets and dates are cleaned up when you save. Use [label](https://…) for links.</span>
+    <span className="subtle block mt-2">Put each heading, role and bullet on its own line. Wrapped lines, bullets and dates are cleaned up when you save. Use **two stars** for bold and [label](https://…) for links.</span>
   </label>
 }
 

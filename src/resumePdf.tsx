@@ -62,14 +62,15 @@ function classify(lines: string[]): Row[] {
   return rows
 }
 
-function Resume({ text, scale }: { text: string, scale: number }) {
+// space runs from 1 (roomy) to 0 (tight).
+function Resume({ text, scale, space }: { text: string, scale: number, space: number }) {
   const lines = resumeLines(text)
   const [name = '', ...header] = lines.splice(0, headerSize(lines))
   const headline = header.findIndex(line => !/@|https?:|www\.|\d{4}|linkedin|github|\+\d/i.test(line) && !isPlace(line))
   const title = headline >= 0 ? header.splice(headline, 1)[0].replace(/^\*\*|\*\*$/g, '') : ''
   return <Document title={name + ' Resume'} author={name}>
-    <Page size="A4" style={{ paddingHorizontal: 28, paddingTop: 17, paddingBottom: 14,
-      fontFamily: 'CM', color: '#111', fontSize: 10 * scale, lineHeight: 1.23 }}>
+    <Page size="A4" style={{ paddingHorizontal: 28, paddingTop: 17 + 5 * space, paddingBottom: 14,
+      fontFamily: 'CM', color: '#111', fontSize: 10 * scale, lineHeight: 1.23 + .12 * space }}>
       <View style={{ textAlign: 'center', marginBottom: 1 }}>
         <Text style={{ fontSize: 23.5, fontWeight: 700, lineHeight: 1.25 }}>{name}</Text>
         {!!title && <Text style={{ fontSize: 10, fontWeight: 700 }}>{title}</Text>}
@@ -77,12 +78,11 @@ function Resume({ text, scale }: { text: string, scale: number }) {
       </View>
       {classify(lines).map(({ line, kind, section }, i) => {
         if (kind === 'heading') {
-          return <Text key={i} minPresenceAhead={32} style={{ fontSize: 11.8, marginTop: 6, marginBottom: 2.5, borderBottom: '0.55pt solid black' }}>
-            {section.split(' ').map((word, n) => <Text key={n}>{n ? ' ' : ''}{word[0]}<Text style={{ fontSize: 9.4 }}>{word.slice(1)}</Text></Text>)}
-          </Text>
+          return <Text key={i} minPresenceAhead={32} style={{ fontSize: 10.8, fontWeight: 700, lineHeight: 1.25, marginTop: 6.5 + 2 * space, marginBottom: 2.5 + space,
+            borderBottom: '0.55pt solid black' }}>{section}</Text>
         }
         if (kind === 'bullet') {
-          return <View key={i} style={{ flexDirection: 'row', paddingLeft: 21 }}>
+          return <View key={i} style={{ flexDirection: 'row', paddingLeft: 21, marginBottom: space }}>
             <Text style={{ width: 9 }}>•</Text>
             <Text style={{ flex: 1 }}>{inline(line.replace(bullet, ''))}</Text>
           </View>
@@ -91,20 +91,19 @@ function Resume({ text, scale }: { text: string, scale: number }) {
         if (kind === 'entry' || kind === 'sub') {
           const school = section.includes('EDUCATION')
           const parts = left.split(/, (?!(?:Inc|LLC|Ltd|Pvt)\b)| \| /)
-          // "Role, Employer" puts the employer on its own line. "Degree, Field, University" stays on one line.
+          // Only the role, or the degree and field, is bold. The employer or university follows on the same line.
           const work = kind === 'entry' && /EXPERIENCE|EMPLOYMENT|HISTORY/.test(section)
           const degree = kind === 'entry' && school
-          const detail = work ? parts.slice(1).join(', ') : ''
-          const university = degree ? parts.slice(2).join(', ') : ''
+          const bold = work ? parts[0] : degree ? parts.slice(0, 2).join(', ') : left
+          const rest = work ? left.slice(bold.length) : degree && parts.length > 2 ? ', ' + parts.slice(2).join(', ') : ''
           return <View key={i} wrap={false} minPresenceAhead={school ? 0 : 16} style={{ marginTop: kind === 'sub' ? 0 : 2.4, paddingLeft: 6 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text style={{ flex: 1, paddingRight: right ? 5 : 0, ...(kind === 'sub' ? { fontStyle: 'italic' } : { fontWeight: 700 }) }}>
-                {inline(detail ? parts[0] : university ? parts.slice(0, 2).join(', ') : left)}
-                {!!university && <Text style={{ fontWeight: 400 }}>{inline(', ' + university)}</Text>}
+                {inline(rest ? bold : left)}
+                {!!rest && <Text style={{ fontWeight: 400 }}>{inline(rest)}</Text>}
               </Text>
-              {!!right && <Text style={{ paddingTop: 1, maxWidth: '49%', flexShrink: 0, textAlign: 'right' }}>{inline(right)}</Text>}
+              {!!right && <Text style={{ maxWidth: '49%', flexShrink: 0, textAlign: 'right' }}>{inline(right)}</Text>}
             </View>
-            {!!detail && <Text style={{ fontStyle: 'italic' }}>{inline(detail)}</Text>}
           </View>
         }
         if (kind === 'skills') {
@@ -121,12 +120,27 @@ function Resume({ text, scale }: { text: string, scale: number }) {
   </Document>
 }
 
-// Shrink body text slightly to keep a resume on one page. Longer resumes stay at full size on several pages.
+// To keep a resume on one page, tighten the spacing first, then shrink the text slightly.
+// Longer resumes stay roomy and at full size on several pages.
+const fits = [...[1, .75, .5, .25, 0].map(space => ({ space, scale: 1 })),
+  ...Array.from({ length: 12 }, (_, i) => ({ space: 0, scale: .99 - i / 100 }))]
+
 export async function resumePdf(text: string): Promise<Blob> {
-  const render = (scale: number) => pdf(<Resume text={text} scale={scale}/>).toBlob()
-  const full = await render(1)
-  for (let scale = 1, blob = full; scale >= 0.88; blob = await render(scale -= 0.01)) {
-    if ((await blob.text()).match(/\/Type \/Page\b/g)?.length === 1) return blob
+  const render = async (n: number) => {
+    const blob = await pdf(<Resume text={text} {...fits[n]}/>).toBlob()
+    return { blob, single: (await blob.text()).match(/\/Type \/Page\b/g)?.length === 1 }
   }
-  return full
+  const full = await render(0)
+  if (full.single) return full.blob
+  let low = 1
+  let high = fits.length - 1
+  let best = await render(high)
+  if (!best.single) return full.blob
+  // Find the roomiest version that still fits.
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    const tried = await render(middle)
+    if (tried.single) { best = tried; high = middle } else low = middle + 1
+  }
+  return best.blob
 }

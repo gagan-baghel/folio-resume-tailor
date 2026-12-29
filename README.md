@@ -54,7 +54,7 @@ JD Resume works without AI. If you also want AI to rewrite your summary and bull
 
 Start with your name, then an optional role, contact details and links. Put section headings (Summary, Experience, Projects, Technical Skills, Education) on separate lines. Use one logical line per role, project and bullet. Prefix bullets with a dash or •. Separate a right-aligned location or date from its role with a tab. When you save, JD Resume also repairs text pasted from a PDF or Word: it joins wrapped lines, normalizes bullets and moves dates to the right. Inline links use [label](https://example.org). Summary line breaks and repeated spaces are normalized for export.
 
-Every resume uses the Editorial layout: centered name and contact details, ruled sections, bold roles with italic employers, and dates on the right. Extra content flows to additional pages. The bundled fonts are intended for English and Latin-script text. Check special characters in the preview.
+Every resume uses the Editorial layout: centered name and contact details, ruled bold section headings, the role in bold with the employer beside it, and place and dates on the right. Write a role as `Role, Employer`, then a tab, then `Place | 2021 – Present`. Put `**two stars**` around words to make them bold. A long resume gets tighter spacing first, then slightly smaller text, to stay on one page. Anything longer flows to additional pages. The bundled fonts are intended for English and Latin-script text. Check special characters in the preview.
 
 ## Privacy and limits
 

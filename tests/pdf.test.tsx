@@ -52,3 +52,13 @@ Beta | Intern | 2019 - 2020
     '• Cut load time by 30%', 'Beta | Intern\t2019 - 2020', '• Shipped 5 apps'])
   expect(tidyResume(clean)).toBe(clean)
 })
+
+it('puts the employer beside the bold role with place and dates on the right', async () => {
+  const text = 'Alex Taylor\nalex@example.com\nPROFESSIONAL EXPERIENCE\nEngineer, Acme Labs\tBerlin | 2021 – Present\n• Built **fast** tools\nEDUCATION\nBSc, Physics, City University\tBerlin | 2017 – 2021'
+  const input = Buffer.from(await (await resumePdf(text)).arrayBuffer())
+  const lines = execFileSync('pdftotext', ['-layout', '-', '-'], {input, encoding:'utf8'})
+  expect(lines).toMatch(/^PROFESSIONAL EXPERIENCE$/m)
+  expect(lines).toMatch(/^ *Engineer, Acme Labs {5,}Berlin \| 2021 – Present$/m)
+  expect(lines).toMatch(/^ *BSc, Physics, City University {5,}Berlin \| 2017 – 2021$/m)
+  expect(lines).toContain('Built fast tools')
+})
