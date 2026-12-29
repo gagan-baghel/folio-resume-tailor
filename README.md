@@ -1,16 +1,43 @@
 # JD Resume
 
-A Manifest V3 Chrome extension for tailoring an independent copy of a resume to a pasted job description. It works without an AI key. Adding your own Gemini or OpenAI key also gets you rewritten sentences. The React and TypeScript interface runs in Chrome. Vite and Tailwind build the interface, React PDF creates text-based A4 files, and the bundled PDF.js viewer reads back the actual PDF for preview and keyword checks.
+Paste your resume and a job description, and get a copy of your resume matched to that job as a clean PDF. It is free, needs no account and no AI key, and runs in Google Chrome on a computer.
 
-## Install
+## [⬇ Download JD Resume](https://github.com/gagan-baghel/jd-resume/raw/main/JD-Resume-Chrome.zip)
 
-1. Download [JD-Resume-Chrome.zip](JD-Resume-Chrome.zip) and extract it into a folder you will keep. In Chrome 120 or later, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select the extracted folder that contains `manifest.json`.
-2. Pin JD Resume to the toolbar. Click its icon on the job page to open a compact popup. The arrow in the upper right opens the same draft in the adjacent tab.
-3. Choose **Add resume** or **My resume**. Paste the original, or use **Import text** for a UTF-8 .txt or .md file. Save it.
-4. Optional: for AI rewriting, open **Settings**. Select Gemini or OpenAI, enter your own API key ([Gemini](https://aistudio.google.com/apikey) or [OpenAI](https://platform.openai.com/api-keys)) and check the model ID for your account. Choose a model that supports structured JSON output. The provider may charge for inference.
-5. Paste a job description and choose **Analyze job description**. From the popup, analysis opens and runs in the adjacent tab. If Chrome denies the Paste shortcut, paste directly into the field.
-6. Review each suggestion. Edit, approve or reject it. **Approve all** accepts the rewrites that use only facts from your resume. Suggestions that add a new skill, number or name are marked and must be confirmed one by one. Unconfirmed ones are left out. The ATS check counts exact terms from the posting. Review important synonyms and all factual claims yourself.
-7. Choose **Generate resume**. Check the pages. Use the section buttons above the preview to edit one part, **Edit resume** to edit everything (the page beside the editor is the real PDF, updated as you type), or regenerate suggestions from your original. Verify the company name, then use **Download PDF**. Files use `Your Name Resume - Company Name.pdf` with unsafe filename characters removed.
+![JD Resume showing a finished resume with an editor beside it](docs/preview.png)
+
+## Install it (about 2 minutes, once)
+
+1. **Download** the file with the link above.
+2. **Unzip it.** On Windows, right-click the file and choose **Extract All**. On a Mac, double-click it. Move the folder somewhere you will keep it, such as Documents. Chrome needs it to stay there.
+3. **Open Chrome's extensions page.** Copy `chrome://extensions` into the address bar and press Enter.
+4. **Turn on Developer mode** (1 in the picture), then click **Load unpacked** (2) and choose the folder you unzipped.
+
+![Chrome's extensions page with Developer mode marked 1 and Load unpacked marked 2](docs/install.png)
+
+JD Resume opens by itself. To open it later, click the puzzle piece at the top right of Chrome and choose **JD Resume**. Click the pin beside it to keep it in view.
+
+## Use it
+
+1. Click **My resume**, paste your resume and save. Put your full name alone on the first line.
+2. Paste the job description and click **Analyze job description**.
+3. Approve the suggestions that are true for you.
+4. Click **Generate resume**. Use the buttons above the page to edit any section.
+5. Click **Download PDF**.
+
+## If something goes wrong
+
+- **"Manifest file is missing or unreadable":** you chose the wrong folder. Choose the one that has a file called `manifest.json` directly inside it.
+- **You cannot choose the folder:** the file is still zipped. Do step 2 first.
+- **The extension disappeared:** the folder was moved or deleted. Do step 4 again with the folder in its new place.
+- **Load unpacked is missing or blocked:** a work or school computer may not allow it. Use your own computer.
+- **Updating to a new version:** download it again, replace the files in the same folder, then click the reload arrow on the JD Resume card at `chrome://extensions`. Your resume stays saved. Do not click Remove, because that deletes it.
+
+## Optional: AI rewriting
+
+JD Resume works without AI. If you also want AI to rewrite your summary and bullets, open **Settings** and add your own key from [Gemini](https://aistudio.google.com/apikey) or [OpenAI](https://platform.openai.com/api-keys). The provider may charge you.
+
+# More details
 
 ## With and without a key
 
@@ -38,7 +65,9 @@ Every resume uses the Editorial layout: centered name and contact details, ruled
 - AI proposals are fallible. Unsupported wording requires manual input. The keyword check helps review the draft and cannot predict an employer's screening decision.
 - Keep personal files in `private` or `tmp` if you work on the code. Git ignores both. Only files under `dist` belong in the extension.
 
-## Rebuild and verify
+## For developers
+
+A Manifest V3 extension built with React, TypeScript, Vite and Tailwind. React PDF creates the A4 files and the bundled PDF.js viewer reads them back for the preview and keyword checks.
 
 Use Node 24 with npm. Run `npm ci` and `npm run build`, then load the `dist` folder as an unpacked extension. Reload it from Chrome's extensions page after rebuilding. For local UI development, `npm run dev` serves a loopback-only preview with separate browser storage. Use synthetic data in development.
 

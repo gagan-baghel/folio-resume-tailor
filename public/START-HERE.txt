@@ -3,8 +3,8 @@ JD Resume for desktop Chrome
 1. Extract the ZIP into a folder you will keep, such as Documents/JD Resume.
 2. In Chrome, open chrome://extensions and turn on Developer mode.
 3. Choose Load unpacked. Select the extracted folder that contains manifest.json.
-4. Open Chrome's Extensions menu (puzzle piece) and pin JD Resume.
-5. Click JD Resume on a job page. You can expand it into the next tab with the arrow in the top right.
+4. JD Resume opens by itself. To open it later, click the puzzle piece at the top right of Chrome and choose JD Resume.
+5. Keep the folder where it is. Chrome needs it.
 
 First use
 

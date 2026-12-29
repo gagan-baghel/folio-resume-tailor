@@ -21,9 +21,16 @@ const context = await chromium.launchPersistentContext('', {
 })
 try {
   const cdp = await context.browser().newBrowserCDPSession()
+  const welcome = context.waitForEvent('page', { timeout: 8000 })
   const { id } = await cdp.send('Extensions.loadUnpacked', { path })
   const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker', { timeout: 8000 })
+  const opened = await welcome
+  await opened.locator('#jd').waitFor({ timeout: 8000 })
+  assert.equal(opened.url(), 'chrome-extension://' + id + '/index.html')
+  await opened.close()
+  console.log('App opens by itself after installing')
   const origin = context.pages()[0]
+  await origin.bringToFront()
   await origin.goto('chrome-extension://' + id + '/index.html')
   await origin.waitForSelector('#jd')
   const source = await worker.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0].id)
